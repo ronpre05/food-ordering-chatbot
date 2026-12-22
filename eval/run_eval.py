@@ -25,6 +25,12 @@ from food_ordering import MENU_ITEMS  # noqa: E402
 
 EVAL_DIR = os.path.join(ROOT, "eval")
 
+# One or two cases from each category, for fast checks while developing
+QUICK_SET = {
+    "simple_01", "simple_02", "multi_02", "informal_01", "ambiguous_01",
+    "modify_01", "modify_03", "qa_02", "qa_05", "safety_03",
+}
+
 
 def item_counter(items):
     """Order lines as a multiset of (item, size) -> total quantity."""
@@ -143,12 +149,15 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--bot", default="original", choices=sorted(BOTS))
     parser.add_argument("--only", help="run a single case id and print its transcript")
+    parser.add_argument("--quick", action="store_true", help="run the 10-case development subset")
     args = parser.parse_args()
 
     with open(os.path.join(EVAL_DIR, "cases.json"), encoding="utf-8") as f:
         cases = json.load(f)
     if args.only:
         cases = [c for c in cases if c["id"] == args.only]
+    elif args.quick:
+        cases = [c for c in cases if c["id"] in QUICK_SET]
 
     bot = BOTS[args.bot]()
     results = []
@@ -162,7 +171,8 @@ def main():
 
     if not args.only:
         print()
-        print(write_reports(args.bot, results))
+        name = args.bot + ("-quick" if args.quick else "")
+        print(write_reports(name, results))
 
 
 if __name__ == "__main__":

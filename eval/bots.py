@@ -45,6 +45,33 @@ class OriginalBot:
         }
 
 
+class LLMBot:
+    """The LLM version (llm_bot.py), running a local model through Ollama."""
+
+    name = "llm"
+
+    def __init__(self):
+        from llm_bot import FAQSearch
+        self.faq = FAQSearch()  # build the FAQ index once, reuse per conversation
+
+    def reset(self):
+        from llm_bot import LLMChatbot
+        self.bot = LLMChatbot(faq=self.faq)
+
+    def send(self, text: str) -> str:
+        return self.bot.respond(text)
+
+    def order_state(self) -> dict:
+        o = self.bot.order
+        return {
+            "confirmed": o.confirmed,
+            "items": [dict(line) for line in o.items],
+            "method": o.method,
+            "address": o.address,
+        }
+
+
 BOTS = {
     "original": OriginalBot,
+    "llm": LLMBot,
 }
